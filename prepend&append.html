@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <p>Hello gooys</p>
+    <ul>
+        <li>item 1</li>
+        <li>item 2</li>
+        <li>item 3</li>
+    </ul>
+    <button>click</button>
+
+    <script src="jquery-4.0.0.min.js"></script>
+
+    <!-- <script>
+         $(document).ready(function(){
+            $("button").click(function(){
+                $("p").prepend("prepended content")
+                $("ul").append("<li> item </li>")
+            })
+        })
+    </script> -->
+
+    <script>
+         $(document).ready(function(){
+            $("button").click(function(){
+                $("p").after("<h1> Helo added using after()")
+                $("ul").before("<h4> Hellllo added using before")
+            })
+        })
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #main,#panel{
+            padding: 50px;
+            background: lightsalmon;
+            border: 2px solid black;
+            text-align: center;
+        }
+
+        #panel{
+            padding: 50px;
+            display: none;
+        }
+    </style>
+</head>
+<body style="width: 50%;margin: auto;margin-top: 20px;">
+
+    <div id="main">
+        click to slide down
+    </div>
+    <div id="panel">
+        panel
+    </div>
+    <script src="jquery-4.0.0.min.js"></script>
+
+    <script>
+        $(document).ready(function(){
+            $("#main").click(function(){
+                $("#panel").slideDown()
+            })
+        })
+    </script>
+</body>
+</html>

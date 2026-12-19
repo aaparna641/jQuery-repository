@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAKESTORE</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<style>
+  
+  .fakestoreapi{
+    color: rgb(14, 110, 5);
+  }
+  .rounded-pill{
+     background-color: rgb(170, 234, 170);
+     color: rgb(14, 110, 5);
+  }
+  .btn-color{
+    background-color: rgb(170, 234, 170);
+     color: rgb(14, 110, 5);
+    
+  }
+  
+</style>
+
+<body >
+
+  <h1 class="text-center  p-4  fakestoreapi">FAKESTORE</h1>
+  <div class="text-center d-flex justify-content-center gap-4">
+    <button id="getallproducts" class="rounded-pill p-2 ">Get All Products</button>
+    <button id="addnewproduct" class="rounded-pill p-2 ">Add a New Product</button>
+    <button id="updateproduct" class="rounded-pill p-2 ">Update a Product</button>
+    <button id="getallusers" class="rounded-pill p-2 ">Get All Users</button>
+    <button id="addnewuser" class="rounded-pill p-2 ">Add a New User</button>
+  </div>
+  <div class="container-fluid d-flex flex-row flex-wrap gap-0 p-4" id="productcontainer">
+  </div>
+  <div class="container-fluid d-flex flex-row flex-wrap gap-0 p-4" id="productcontainer1">
+  </div>
+
+  <table class="table table-success table-hover  p-4" id="userscontainer">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Email</th>
+        <th>Username</th>
+        <th>Password</th>
+        <th>Phone</th>
+      </tr>
+    </thead>
+  </table>
+  <script src="jquery-4.0.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    $.ajax({
+      url: "https://fakestoreapi.com/products",
+      success: (data, status) => {
+        if (status == "success") {
+          console.log(data);
+
+          $(document).ready(function () {
+            $("#getallproducts").click(function () {
+              $("#productcontainer").empty()
+              for (value of data) {
+                const product = `
+            <div class="card w-25 product-card" data-id="${value.id}">
+                <img src="${value.image}" style="height:300px;object-fit:contain" class="card-img-top" alt="${value.title}">
+                <div class="card-body">
+                    <h5 class="card-title">${value.title}</h5>
+                    <p class="card-text">${value.description}</p>
+                </div>
+            </div>
+            `;
+                $("#productcontainer").append(product);
+                $("#productcontainer").show()
+              }
+
+
+
+              $("#productcontainer").on("click", ".product-card", function () {
+                const clickedId = $(this).data("id");
+
+                const value = data.find(item => item.id === clickedId);
+
+                const modal = `
+                <div class="modal fade" id="singleProductModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-scrollable">
+                <div class="modal-content">
+                <div class="modal-header">
+                 <h5 class="modal-title">${value.title}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                  <img src="${value.image}" class="img-fluid mb-3" alt="${value.title}">
+                  <p>${value.description}</p>
+                  <p><strong>Price: ₹${value.price}</strong></p>
+                  <p>Product ID: ${value.id}</p>
+                  </div>
+                  </div>
+                  </div>
+                   </div>
+                  `;
+
+                $("#productcontainer1").empty().append(modal);
+                const modalNew = new bootstrap.Modal($("#singleProductModal"));
+                modalNew.show();
+
+              })
+            })
+          })
+
+          $(document).ready(function () {
+            $("#addnewproduct").click(function () {
+              $("#productcontainer1").empty();
+
+              const modalcreate = `
+               <div class="modal fade" id="productmodal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add a New Product</h5>
+                        <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form>
+                            <div class="mb-3">
+                                <label for="id" class="form-label">ID</label>
+                                <input type="number" class="form-control" id="id">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Title</label>
+                                <input type="text" class="form-control" id="title">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="price" class="form-label">Price</label>
+                                <input type="number" step="0.01" class="form-control" id="price">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <input type="text" class="form-control" id="category">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="image" class="form-label">Image URL</label>
+                                <input type="url" class="form-control" id="image">
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="button"
+                            class="btn btn-color"
+                            id="saveproduct">
+                            Save the Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+              $("#productcontainer1").append(modalcreate);
+              const modal = new bootstrap.Modal($("#productmodal"));
+              modal.show();
+
+              $("#saveproduct").off("click").click(function () {
+                const product = {
+                  id: Number($("#id").val()),
+                  title: $("#title").val(),
+                  price: Number($("#price").val()),
+                  description: $("#description").val(),
+                  category: $("#category").val(),
+                  image: $("#image").val()
+
+                };
+
+                $.ajax({
+                  url: "https://fakestoreapi.com/products",
+                  method: "POST",
+                  data: product,
+                  success: function (addnewproduct, status) {
+                    console.log(addnewproduct);
+
+                    const newproduct = `
+                    <div class="card w-25">
+                        <img src="${data.image}"
+                             class="card-img-top"
+                             alt="${data.title}">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                ${data.title}
+                            </h5>
+                            <p class="card-text">
+                                ${data.description}
+                            </p>
+                            <p>
+                                ₹${data.price}
+                            </p>
+                        </div>
+                    </div> 
+                    `;
+
+                    data.push(addnewproduct)
+                    modal.hide();
+
+                    $("#getallproducts").click()
+                  }
+                });
+              });
+            });
+          });
+
+
+          //  $(document).ready(function () {
+          //   $("#addnewproduct").click(function () {
+
+
+
+          //   })})
+
+          $(document).ready(function () {
+            $("#updateproduct").click(function () {
+              const modalcreate = `
+      <div class="modal fade" id="productmodal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update a Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="id" class="form-label">ID (Required for update)</label>
+                        <input type="number" class="form-control" id="id">
+                    </div>
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title">
+                    </div>
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price</label>
+                        <input type="number" step="0.01" class="form-control" id="price">
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <input type="text" class="form-control" id="category">
+                    </div>
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Image URL</label>
+                        <input type="url" class="form-control" id="image">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-color" id="saveproduct">Update the Product</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+
+              $("#productcontainer").empty().append(modalcreate);
+              const modal = new bootstrap.Modal($("#productmodal"));
+              modal.show();
+
+
+              $("#saveproduct").click(function () {
+                const product = {
+                  id: Number($("#id").val()),
+                  title: $("#title").val(),
+                  price: Number($("#price").val()),
+                  description: $("#description").val(),
+                  category: $("#category").val(),
+                  image: $("#image").val()
+                };
+
+
+                $.ajax({
+                  url: "https://fakestoreapi.com/products/" + product.id,
+                  method: "PUT",
+                  data: product,
+                  success: function (updatedData, status) {
+                    console.log("Updated Product:", updatedData);
+                    modal.hide();
+
+
+                    $.ajax({
+                      url: "https://fakestoreapi.com/products",
+                      method: "GET",
+                      success: function (allProducts) {
+                        $("#productcontainer").empty();
+
+                        for (let value of allProducts) {
+                          if (value.id === updatedData.id) {
+                            value = updatedData;
+                          }
+
+                          const productCard = `
+                <div class="card w-25">
+                    <img src="${value.image}" style="height:300px;object-fit:contain" class="card-img-top" alt="${value.title}">
+                    <div class="card-body">
+                        <h5 class="card-title">${value.title}</h5>
+                        <p class="card-text">${value.description}</p>
+                        <p>₹${value.price}</p>
+                    </div>
+                </div> 
+                `;
+                          $("#productcontainer").append(productCard);
+                          $("#productcontainer").show();
+                        }
+
+                      }
+                    });
+                  }
+                });
+              });
+
+            });
+          });
+
+
+
+        }
+      }
+    })
+
+
+
+
+    $("#userscontainer").hide()
+    $.ajax({
+      url: 'https://fakestoreapi.com/users',
+      success: (data, status) => {
+        if (status == "success") {
+          console.log(data);
+
+          $(document).ready(function () {
+            $("#getallusers").click(function () {
+              $("#userscontainer").find("tbody").remove();
+              for (value of data) {
+                const users = `
+  <tbody class="user-card" data-id="${value.id}">
+    <tr>
+      <td>"${value.id}"</th>
+      <td>"${value.email}"</td>
+      <td>"${value.username}"</td>
+      <td>"${value.password}"</td>
+      <td>"${value.phone}"</td>
+    </tr>
+   
+  </tbody>
+            
+            `;
+                $("#userscontainer").append(users);
+                $("#userscontainer").show()
+              }
+
+               $("#userscontainer").on("click", ".user-card", function () {
+                const clickedId = $(this).data("id");
+                const value = data.find(item => item.id === clickedId);
+                const firstName = value.name ? value.name.firstname : value.username;
+                const lastName = value.name ? value.name.lastname : "N/A";
+                const city = value.address ? value.address.city : "N/A";
+                const street = value.address ? value.address.street : "N/A";
+                const zipcode = value.address ? value.address.zipcode : "N/A";
+              
+                 const modal = `
+                <div class="modal fade" id="singleuserModal" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                      <div class="modal-content">
+                         <div class="modal-header">
+                                <h5 class="modal-title text-capitalize">${firstName} ${lastName}</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                         </div>
+                       <div class="modal-body">
+                         <p><strong>Username:</strong> ${value.username}</p> 
+                         <p><strong>Email:</strong> ${value.email}</p>
+                         <p><strong>Phone no:</strong> ${value.phone}</p>
+                         <p><strong>Password:</strong> ${value.password}</p>
+                         <p><strong>User ID:</strong> ${value.id}</p>
+                         <hr>
+                         <h6>Address Info:</h6>
+                         <p><strong>City:</strong> ${city}</p>
+                         <p><strong>Street:</strong> ${street}</p>
+                         <p><strong>Zipcode:</strong> ${zipcode}</p>
+                      </div>
+                   </div>
+                </div>
+           </div>
+                  `;
+                  $("#productcontainer1").empty().append(modal);
+                const modalNew = new bootstrap.Modal($("#singleuserModal"));
+                modalNew.show();
+               })
+            })
+
+
+            $(document).ready(function () {
+              $("#addnewuser").click(function () {
+                $("#productcontainer1").empty();
+                const modalcreate = `
+               <div class="modal fade" id="usermodal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add a New User</h5>
+                        <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form>
+                            <div class="mb-3">
+                                <label for="id" class="form-label">ID</label>
+                                <input type="number" class="form-control" id="id">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text"  class="form-control" id="username">
+                            </div>
+
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="text" class="form-control" id="password">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone No:</label>
+                                <input type="number" class="form-control" id="phone">
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="button"
+                            class="btn btn-color"
+                            id="saveuser">
+                            Save the Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+
+                $("#productcontainer1").append(modalcreate);
+                const modal = new bootstrap.Modal($("#usermodal"));
+                modal.show();
+
+                $("#saveuser").off("click").click(function () {
+
+                  const user = {
+                    id: Number($("#id").val()),
+                    email: $("#email").val(),
+                    username: $("#username").val(),
+                    password: $("#password").val(),
+                    phone: Number($("#phone").val()),
+
+                  }
+                  $.ajax({
+                    url: "https://fakestoreapi.com/users",
+                    method: "POST",
+                    data: user,
+                    success: function (addnewuser, status) {
+                      console.log(addnewuser);
+                      const nextId = data.length + 1;
+
+                     const Allusers = {
+                              id: nextId, 
+                             email: user.email,
+                             username: user.username,
+                             password: user.password,
+                             phone: user.phone
+                                 };
+
+                      data.push(Allusers)
+                      modal.hide();
+
+                      $("#getallusers").click()
+                    }}
+                  )})
+              })
+            })
+          })
+        }}
+    })
+
+
+  </script>
+</body>
+
+</html>
